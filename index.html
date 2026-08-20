@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MULTIVERSE FILE — Hero Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0b0f;
+    --panel:#14161d;
+    --panel-hi:#1c1f29;
+    --line:#2a2e3a;
+    --crimson:#e0322f;
+    --cobalt:#3468c7;
+    --gold:#f2b705;
+    --violet:#8b5cf6;
+    --text:#f2f1ec;
+    --text-mute:#8a8d99;
+    --text-faint:#565a68;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  ::selection{background:var(--crimson);color:#fff;}
+
+  .display{font-family:'Anton',sans-serif;letter-spacing:0.5px;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 5vw;
+    background:rgba(10,11,15,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:32px;height:32px;background:var(--crimson);
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Anton',sans-serif;font-size:15px;color:#fff;
+  }
+  .brand-text{font-family:'Anton',sans-serif;font-size:19px;letter-spacing:1px;}
+  .brand-text span{color:var(--crimson);}
+  .nav-status{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+  .dot-live{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:90px 5vw 60px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 38px, rgba(224,50,47,0.05) 38px 39px),
+      radial-gradient(ellipse 60% 50% at 80% 10%, rgba(52,104,199,0.18), transparent 60%),
+      radial-gradient(ellipse 40% 40% at 10% 90%, rgba(224,50,47,0.14), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;
+    color:var(--gold); text-transform:uppercase; margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .hero-eyebrow::before{content:'';width:26px;height:1px;background:var(--gold);}
+  h1.hero-title{
+    font-size:clamp(48px,9vw,124px);
+    line-height:0.92;
+    text-transform:uppercase;
+    max-width:920px;
+  }
+  h1.hero-title .l2{color:var(--text-faint); -webkit-text-stroke:1px var(--text-mute); color:transparent;}
+  .hero-sub{
+    max-width:520px;margin-top:26px;color:var(--text-mute);font-size:16px;line-height:1.6;
+  }
+  .hero-meta{
+    display:flex;gap:36px;margin-top:44px;flex-wrap:wrap;
+  }
+  .hero-meta div{border-left:2px solid var(--crimson);padding-left:14px;}
+  .hero-meta .num{font-family:'Anton',sans-serif;font-size:34px;display:block;}
+  .hero-meta .lab{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    position:sticky; top:69px; z-index:90;
+    background:rgba(10,11,15,0.92); backdrop-filter:blur(10px);
+    padding:18px 5vw; border-bottom:1px solid var(--line);
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+  }
+  #search{
+    flex:1 1 240px; background:var(--panel); border:1px solid var(--line);
+    color:var(--text); padding:11px 16px; font-family:'JetBrains Mono',monospace;
+    font-size:13px; border-radius:2px; outline:none; transition:border-color .2s;
+  }
+  #search::placeholder{color:var(--text-faint);}
+  #search:focus{border-color:var(--crimson);}
+  .filter-btn{
+    background:transparent; border:1px solid var(--line); color:var(--text-mute);
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px;
+    text-transform:uppercase; padding:10px 16px; border-radius:2px; cursor:pointer;
+    transition:all .15s;
+  }
+  .filter-btn:hover{border-color:var(--text-mute); color:var(--text);}
+  .filter-btn.active{background:var(--crimson); border-color:var(--crimson); color:#fff;}
+
+  /* ---------- GRID ---------- */
+  .grid-section{padding:56px 5vw 100px;}
+  .grid-heading{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:28px; border-bottom:1px solid var(--line); padding-bottom:14px;
+  }
+  .grid-heading h2{font-family:'Anton',sans-serif; font-size:22px; text-transform:uppercase; letter-spacing:1px;}
+  .grid-count{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint);}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px;
+  }
+  .card{
+    position:relative; background:var(--panel); border:1px solid var(--line);
+    border-radius:3px; padding:22px; cursor:pointer; overflow:hidden;
+    transition:transform .22s ease, border-color .22s ease;
+  }
+  .card:hover{transform:translateY(-4px); border-color:var(--card-accent,var(--crimson));}
+  .card::after{
+    content:''; position:absolute; top:0; right:0; width:120px; height:120px;
+    background:radial-gradient(circle at top right, var(--card-accent,var(--crimson)) 0%, transparent 70%);
+    opacity:0.18; pointer-events:none;
+  }
+  .card-top{display:flex; align-items:center; gap:14px; margin-bottom:18px;}
+  .sigil{
+    width:56px; height:56px; flex-shrink:0; border-radius:50%;
+    background:linear-gradient(145deg, var(--card-accent,var(--crimson)), rgba(255,255,255,0.06));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton',sans-serif; font-size:20px; color:#0a0b0f;
+    border:2px solid var(--card-accent,var(--crimson));
+    box-shadow:0 0 0 3px rgba(255,255,255,0.03);
+  }
+  .card-name{font-family:'Anton',sans-serif; font-size:19px; letter-spacing:0.3px; line-height:1.1;}
+  .card-alias{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); margin-top:4px;}
+  .badge{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1px; text-transform:uppercase; padding:3px 9px; border-radius:20px;
+    border:1px solid var(--card-accent,var(--crimson)); color:var(--card-accent,var(--crimson));
+    margin-bottom:14px;
+  }
+  .card-bio{font-size:13px; color:var(--text-mute); line-height:1.55; margin-bottom:16px; min-height:60px;}
+  .stat-row{margin-bottom:8px;}
+  .stat-label{display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-faint); margin-bottom:3px; text-transform:uppercase; letter-spacing:0.5px;}
+  .stat-bar{height:4px; background:var(--line); border-radius:2px; overflow:hidden;}
+  .stat-fill{height:100%; background:var(--card-accent,var(--crimson)); border-radius:2px;}
+
+  .empty-state{
+    text-align:center; padding:80px 20px; color:var(--text-faint);
+    font-family:'JetBrains Mono',monospace; font-size:13px; display:none;
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(6,7,10,0.82); backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center; z-index:200; padding:24px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--panel-hi); border:1px solid var(--line); max-width:560px; width:100%;
+    max-height:88vh; overflow-y:auto; border-radius:4px; position:relative;
+    animation:modalIn .25s ease;
+  }
+  @keyframes modalIn{from{opacity:0; transform:translateY(16px) scale(0.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+  .modal-head{
+    padding:32px 32px 24px; position:relative;
+    background:linear-gradient(160deg, var(--m-accent,var(--crimson)) 0%, transparent 70%);
+  }
+  .modal-head::before{content:''; position:absolute; inset:0; background:var(--panel-hi); opacity:0.86;}
+  .modal-head-inner{position:relative; display:flex; gap:18px; align-items:center;}
+  .modal-sigil{
+    width:78px; height:78px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(145deg, var(--m-accent,var(--crimson)), rgba(255,255,255,0.06));
+    border:3px solid var(--m-accent,var(--crimson));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton',sans-serif; font-size:28px; color:#0a0b0f;
+  }
+  .modal-name{font-family:'Anton',sans-serif; font-size:30px; line-height:1;}
+  .modal-alias{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-mute); margin-top:6px;}
+  .close-btn{
+    position:absolute; top:18px; right:18px; background:transparent; border:1px solid var(--line);
+    color:var(--text-mute); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;
+    z-index:2;
+  }
+  .close-btn:hover{color:var(--text); border-color:var(--text-mute);}
+  .modal-body{padding:8px 32px 32px;}
+  .modal-section{margin-bottom:22px;}
+  .modal-section h4{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px;}
+  .modal-section p{font-size:14.5px; line-height:1.65; color:var(--text);}
+  .tag-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{background:var(--panel); border:1px solid var(--line); padding:6px 12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; border-radius:20px; color:var(--text-mute);}
+  .modal-stats{display:grid; grid-template-columns:1fr 1fr; gap:14px 24px;}
+
+  footer{
+    padding:40px 5vw; border-top:1px solid var(--line); text-align:center;
+    color:var(--text-faint); font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  @media (max-width:640px){
+    .hero{padding:60px 5vw 40px;}
+    .modal-head-inner{flex-direction:column; text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div class="brand-text">MULTIVERSE<span>FILE</span></div>
+  </div>
+  <div class="nav-status"><span class="dot-live"></span>DATABASE ONLINE</div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">Classified Dossier Archive</div>
+  <h1 class="hero-title">ENHANCED<br><span class="l2">INDIVIDUALS</span></h1>
+  <p class="hero-sub">A field reference of super-powered persons of interest — origin, affiliation, and threat capacity, compiled for rapid lookup. Visual IDs are rendered as coded sigils rather than photography, per archive protocol.</p>
+  <div class="hero-meta">
+    <div><span class="num" id="statTotal">00</span><span class="lab">Files logged</span></div>
+    <div><span class="num" id="statTeams">00</span><span class="lab">Factions tracked</span></div>
+    <div><span class="num">Ω</span><span class="lab">Omega-level flags</span></div>
+  </div>
+</section>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="SEARCH BY NAME, ALIAS, OR POWER...">
+  <button class="filter-btn active" data-filter="all">All Files</button>
+  <button class="filter-btn" data-filter="Avengers">Avengers</button>
+  <button class="filter-btn" data-filter="X-Men">X-Men</button>
+  <button class="filter-btn" data-filter="Guardians">Guardians</button>
+  <button class="filter-btn" data-filter="Independent">Independent</button>
+  <button class="filter-btn" data-filter="Villain">Villains</button>
+</div>
+
+<section class="grid-section">
+  <div class="grid-heading">
+    <h2>Active Case Files</h2>
+    <span class="grid-count mono" id="visibleCount"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState">NO MATCHING RECORDS — TRY A DIFFERENT SEARCH TERM</div>
+</section>
+
+<footer>
+  MULTIVERSE FILE — an original fan-made reference build. Character names & concepts © Marvel. No copyrighted artwork used; all visuals are original.
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    name:"Iron Man", alias:"Anthony Edward Stark", team:"Avengers", accent:"#e0322f",
+    bio:"A billionaire industrialist who builds a suit of powered armor to survive a life-threatening injury, then keeps building better ones.",
+    powers:["Powered exoskeleton","Repulsor blasts","Flight","Genius-level engineering"],
+    firstAppearance:"1963", threat:88, intel:96, combat:72,
+    origin:"Weapons manufacturer turned armored inventor after a near-fatal battlefield injury forced him to build life-sustaining tech."
+  },
+  {
+    name:"Captain America", alias:"Steven Grant Rogers", team:"Avengers", accent:"#3468c7",
+    bio:"A frail volunteer transformed by an experimental serum into the peak of human physical perfection, guided by an unbending moral compass.",
+    powers:["Peak human strength & agility","Enhanced healing","Master tactician","Indestructible shield"],
+    firstAppearance:"1941", threat:74, intel:82, combat:93,
+    origin:"Enlisted for a WWII super-soldier program, then frozen in ice for decades before waking in the modern era."
+  },
+  {
+    name:"Thor", alias:"Thor Odinson", team:"Avengers", accent:"#f2b705",
+    bio:"An Asgardian prince whose command of thunder and lightning is channeled through an enchanted hammer.",
+    powers:["Weather manipulation","Superhuman strength","Flight","Immortality"],
+    firstAppearance:"1962", threat:97, intel:70, combat:95,
+    origin:"Heir to a realm beyond Earth, exiled to prove himself worthy before reclaiming his power and title."
+  },
+  {
+    name:"Hulk", alias:"Robert Bruce Banner", team:"Avengers", accent:"#3ddc84",
+    bio:"A brilliant physicist whose exposure to gamma radiation created an alter-ego of near-limitless rage-fueled strength.",
+    powers:["Superhuman strength (scales with anger)","Regeneration","Gamma radiation resistance"],
+    firstAppearance:"1962", threat:99, intel:99, combat:90,
+    origin:"A gamma bomb test gone wrong split a mild-mannered scientist from an uncontrollable green giant."
+  },
+  {
+    name:"Black Widow", alias:"Natasha Romanoff", team:"Avengers", accent:"#8b5cf6",
+    bio:"A former spy trained since childhood in espionage and combat, now using those skills for the other side.",
+    powers:["Master espionage","Expert combatant","Peak human conditioning","Strategic infiltration"],
+    firstAppearance:"1964", threat:58, intel:90, combat:88,
+    origin:"Trained in a secretive Russian spy program before defecting and becoming a Western intelligence asset."
+  },
+  {
+    name:"Spider-Man", alias:"Peter Benjamin Parker", team:"Independent", accent:"#e0322f",
+    bio:"A teenager bitten by a genetically altered spider gains proportionate strength, agility, and a warning sense for danger.",
+    powers:["Wall-crawling","Superhuman agility","Precognitive 'spider-sense'","Web-slinging tech"],
+    firstAppearance:"1962", threat:70, intel:91, combat:77,
+    origin:"An ordinary science student turned reluctant hero after a lab accident and a hard personal lesson about responsibility."
+  },
+  {
+    name:"Black Panther", alias:"T'Challa", team:"Avengers", accent:"#8b5cf6",
+    bio:"The king of a hidden, technologically advanced nation, empowered by a heart-shaped herb and a vibranium-woven suit.",
+    powers:["Enhanced strength & senses","Vibranium suit","Genius strategist","Master martial artist"],
+    firstAppearance:"1966", threat:82, intel:93, combat:89,
+    origin:"Ascended to the throne of a secretive, resource-rich nation, inheriting both a mantle of power and a mission to protect it."
+  },
+  {
+    name:"Doctor Strange", alias:"Stephen Vincent Strange", team:"Independent", accent:"#f2b705",
+    bio:"A once-arrogant surgeon who loses the use of his hands and finds a new calling as a master of the mystic arts.",
+    powers:["Reality-bending sorcery","Astral projection","Dimensional travel","Time manipulation"],
+    firstAppearance:"1963", threat:94, intel:97, combat:60,
+    origin:"After a car accident ended his surgical career, he sought a mystical cure and instead found a new purpose as a sorcerer."
+  },
+  {
+    name:"Scarlet Witch", alias:"Wanda Maximoff", team:"Avengers", accent:"#e0322f",
+    bio:"A reality-warping mutant whose 'hex' abilities let her bend probability and matter to her will.",
+    powers:["Reality alteration","Telekinesis","Chaos magic","Probability manipulation"],
+    firstAppearance:"1964", threat:98, intel:75, combat:80,
+    origin:"Raised alongside a twin brother amid tragedy, she discovered latent abilities that made her one of the most powerful beings alive."
+  },
+  {
+    name:"Wolverine", alias:"James Howlett (\"Logan\")", team:"X-Men", accent:"#3468c7",
+    bio:"A mutant with a rapid healing factor, razor-sharp retractable claws, and a past shaped by decades of black-ops warfare.",
+    powers:["Regenerative healing factor","Adamantium-laced skeleton","Retractable claws","Heightened senses"],
+    firstAppearance:"1974", threat:76, intel:65, combat:96,
+    origin:"Subjected to a covert military experiment that bonded an indestructible metal to his skeleton, erasing much of his memory in the process."
+  },
+  {
+    name:"Storm", alias:"Ororo Munroe", team:"X-Men", accent:"#3468c7",
+    bio:"A mutant able to command wind, rain, and lightning, revered since childhood as a weather goddess.",
+    powers:["Weather manipulation","Flight","Atmospheric perception","Leadership"],
+    firstAppearance:"1975", threat:89, intel:80, combat:70,
+    origin:"Orphaned young and worshipped as a deity for her powers before choosing a path of heroism with fellow mutants."
+  },
+  {
+    name:"Captain Marvel", alias:"Carol Susan Jane Danvers", team:"Avengers", accent:"#3468c7",
+    bio:"A former Air Force pilot whose DNA was fused with alien energy, granting her near-limitless cosmic power.",
+    powers:["Energy projection","Flight","Superhuman strength","Cosmic awareness"],
+    firstAppearance:"1968", threat:99, intel:78, combat:85,
+    origin:"An accident involving alien technology rewired her physiology, turning a skilled pilot into one of the most powerful heroes in the cosmos."
+  },
+  {
+    name:"Loki", alias:"Loki Laufeyson", team:"Villain", accent:"#3ddc84",
+    bio:"A shape-shifting trickster god forever caught between villainy, redemption, and self-interest.",
+    powers:["Sorcery & illusion","Shapeshifting","Superhuman durability","Master manipulator"],
+    firstAppearance:"1962", threat:85, intel:96, combat:65,
+    origin:"Adopted into Asgardian royalty but always standing in a golden brother's shadow, he turned to mischief, ambition, and occasional heroism."
+  },
+  {
+    name:"Vision", alias:"Vision (synthetic)", team:"Avengers", accent:"#8b5cf6",
+    bio:"A synthetic being powered by an ancient gem, blending machine logic with a growing sense of humanity.",
+    powers:["Density/phasing control","Solar energy blasts","Superhuman processing","Flight"],
+    firstAppearance:"1968", threat:87, intel:99, combat:75,
+    origin:"Built from advanced synthetic tissue and an ancient stone of immense power, he grew from a weapon into a thoughtful, independent hero."
+  },
+  {
+    name:"Star-Lord", alias:"Peter Jason Quill", team:"Guardians", accent:"#f2b705",
+    bio:"A half-human, half-celestial outlaw who leads a ragtag crew of misfits across the galaxy.",
+    powers:["Elemental gun mastery","Enhanced physiology","Zero-G adaptation","Charismatic leadership"],
+    firstAppearance:"1976", threat:60, intel:68, combat:74,
+    origin:"Abducted from Earth as a boy by space pirates, he grew into a roguish adventurer discovering a cosmic heritage."
+  },
+  {
+    name:"Magneto", alias:"Max Eisenhardt (\"Erik Lehnsherr\")", team:"Villain", accent:"#e0322f",
+    bio:"A mutant with absolute command over magnetism, driven by a hard-won belief that his kind must survive by any means.",
+    powers:["Magnetism manipulation","Metal control & flight","Electromagnetic force fields","Genius strategist"],
+    firstAppearance:"1963", threat:96, intel:92, combat:81,
+    origin:"Shaped by surviving history's darkest atrocities, he emerged determined that mutantkind would never again be powerless."
+  }
+];
+
+const teamColors = { Avengers:"#e0322f", "X-Men":"#3468c7", Guardians:"#f2b705", Independent:"#3ddc84", Villain:"#8b5cf6" };
+
+function initials(name){
+  return name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+}
+
+const grid = document.getElementById('grid');
+const emptyState = document.getElementById('emptyState');
+const visibleCount = document.getElementById('visibleCount');
+let activeFilter = 'all';
+let searchTerm = '';
+
+function render(){
+  const filtered = DATA.filter(c=>{
+    const matchesFilter = activeFilter==='all' || c.team===activeFilter;
+    const hay = (c.name+' '+c.alias+' '+c.powers.join(' ')).toLowerCase();
+    const matchesSearch = hay.includes(searchTerm.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  grid.innerHTML = filtered.map((c,i)=>`
+    <div class="card" style="--card-accent:${c.accent}" data-idx="${DATA.indexOf(c)}">
+      <div class="card-top">
+        <div class="sigil">${initials(c.name)}</div>
+        <div>
+          <div class="card-name">${c.name}</div>
+          <div class="card-alias">${c.alias}</div>
+        </div>
+      </div>
+      <span class="badge">${c.team}</span>
+      <p class="card-bio">${c.bio}</p>
+      <div class="stat-row">
+        <div class="stat-label"><span>Threat Level</span><span>${c.threat}</span></div>
+        <div class="stat-bar"><div class="stat-fill" style="width:${c.threat}%"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label"><span>Combat Rating</span><span>${c.combat}</span></div>
+        <div class="stat-bar"><div class="stat-fill" style="width:${c.combat}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', ()=>openModal(DATA[card.dataset.idx]));
+  });
+
+  visibleCount.textContent = `${filtered.length} RECORD${filtered.length===1?'':'S'} SHOWN`;
+  emptyState.style.display = filtered.length===0 ? 'block' : 'none';
+}
+
+function openModal(c){
+  const modal = document.getElementById('modal');
+  modal.style.setProperty('--m-accent', c.accent);
+  modal.innerHTML = `
+    <button class="close-btn" id="closeBtn">✕</button>
+    <div class="modal-head">
+      <div class="modal-head-inner">
+        <div class="modal-sigil">${initials(c.name)}</div>
+        <div>
+          <div class="modal-name">${c.name}</div>
+          <div class="modal-alias">${c.alias} · First appearance ${c.firstAppearance}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <h4>Dossier</h4>
+        <p>${c.bio}</p>
+      </div>
+      <div class="modal-section">
+        <h4>Origin</h4>
+        <p>${c.origin}</p>
+      </div>
+      <div class="modal-section">
+        <h4>Known Abilities</h4>
+        <div class="tag-row">${c.powers.map(p=>`<span class="tag">${p}</span>`).join('')}</div>
+      </div>
+      <div class="modal-section">
+        <h4>Assessment</h4>
+        <div class="modal-stats">
+          <div class="stat-row"><div class="stat-label"><span>Threat</span><span>${c.threat}</span></div><div class="stat-bar"><div class="stat-fill" style="width:${c.threat}%;background:${c.accent}"></div></div></div>
+          <div class="stat-row"><div class="stat-label"><span>Intel</span><span>${c.intel}</span></div><div class="stat-bar"><div class="stat-fill" style="width:${c.intel}%;background:${c.accent}"></div></div></div>
+          <div class="stat-row"><div class="stat-label"><span>Combat</span><span>${c.combat}</span></div><div class="stat-bar"><div class="stat-fill" style="width:${c.combat}%;background:${c.accent}"></div></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('closeBtn').addEventListener('click', closeModal);
+}
+function closeModal(){ document.getElementById('modalBackdrop').classList.remove('open'); }
+document.getElementById('modalBackdrop').addEventListener('click', e=>{
+  if(e.target.id==='modalBackdrop') closeModal();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+document.getElementById('search').addEventListener('input', e=>{
+  searchTerm = e.target.value; render();
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('statTotal').textContent = String(DATA.length).padStart(2,'0');
+document.getElementById('statTeams').textContent = String(new Set(DATA.map(c=>c.team)).size).padStart(2,'0');
+
+render();
+</script>
+</body>
+</html>
